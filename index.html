@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>SpellBee — spelling practice &amp; challenges</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐝</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="confetti-canvas"></canvas>
+<div id="toast-host"></div>
+
+<div id="app">
+
+  <div class="topbar">
+    <div class="brand"><span class="logo">🐝</span><h1>SpellBee</h1></div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="muteBtn" title="Mute sounds">🔊</button>
+      <button class="player-chip hidden" id="playerChip">
+        <span class="avatar" id="playerChipAvatar"></span>
+        <span id="playerChipName"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ============ PROFILE SELECT ============ -->
+  <section class="screen" id="screen-profiles">
+    <div class="hero">
+      <div class="headline">Who's playing?</div>
+      <div class="tagline">Everyone keeps their own scores, tier and streak.</div>
+    </div>
+    <div class="card" id="profileList"></div>
+    <button class="btn btn-primary btn-block" id="newProfileBtn">➕ New player</button>
+  </section>
+
+  <!-- ============ NEW / EDIT PROFILE ============ -->
+  <section class="screen hidden" id="screen-new-profile">
+    <div class="back-row"><button class="back-btn" data-back="screen-profiles">← Back</button></div>
+    <div class="card">
+      <h2>Create a player</h2>
+      <div class="field-label">Name</div>
+      <input class="text-input" id="npName" maxlength="16" placeholder="What should we call you?">
+      <div class="field-label">Pick an avatar</div>
+      <div class="avatar-grid" id="npAvatarGrid"></div>
+      <div class="field-label">Pick a colour</div>
+      <div class="colour-grid" id="npColourGrid"></div>
+      <div class="field-label">School year</div>
+      <select class="text-input" id="npSchoolYear"></select>
+      <button class="btn btn-primary btn-block" id="npCreateBtn" style="margin-top:16px;">Let's go!</button>
+    </div>
+  </section>
+
+  <!-- ============ PLACEMENT TEST INTRO ============ -->
+  <section class="screen hidden" id="screen-placement-intro">
+    <div class="card" style="text-align:center;">
+      <div style="font-size:44px;">🎯</div>
+      <h2 style="margin-top:8px;">Quick placement test</h2>
+      <p class="sub" style="margin:10px 0 16px;">15 words that get harder or easier depending on how you do. It finds your perfect starting tier in about two minutes.</p>
+      <div class="btn-row" style="justify-content:center;">
+        <button class="btn btn-primary" id="placementStartBtn">Start test</button>
+        <button class="btn btn-ghost" id="placementSkipBtn">Skip, I'll pick myself</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HOME ============ -->
+  <section class="screen hidden" id="screen-home">
+    <div class="streak-banner hidden" id="streakBanner">
+      <span class="flame">🔥</span>
+      <div><b id="streakCount"></b><div style="font-size:12px;">day streak — play today to keep it alive!</div></div>
+    </div>
+    <div class="card">
+      <div class="xp-row">
+        <span style="font-size:22px;" id="homeAvatar"></span>
+        <div style="flex:1;">
+          <div class="rank-label" id="homeRankLabel"></div>
+          <div class="xp-track"><div class="xp-fill" id="homeXpFill" style="width:0"></div></div>
+        </div>
+      </div>
+      <div class="sub" id="homeTierLabel" style="margin-top:8px;"></div>
+    </div>
+
+    <div class="menu-grid">
+      <button class="menu-tile wide accent" id="playBtn">
+        <span class="emoji">▶️</span>
+        <div><div class="title">Play a round</div><div class="desc">Pick a mode and go</div></div>
+      </button>
+      <button class="menu-tile" id="dailyBtn">
+        <span class="emoji">📅</span>
+        <div class="title">Daily Challenge</div>
+        <div class="desc" id="dailyDesc">10 words, once a day</div>
+      </button>
+      <button class="menu-tile" id="trickyBtn">
+        <span class="emoji">🎯</span>
+        <div class="title">Tricky Words</div>
+        <div class="desc" id="trickyDesc">Practise your misses</div>
+      </button>
+      <button class="menu-tile" id="versusBtn">
+        <span class="emoji">⚔️</span>
+        <div class="title">Versus</div>
+        <div class="desc">Challenge a sibling</div>
+      </button>
+      <button class="menu-tile" id="leaderboardBtn">
+        <span class="emoji">🏆</span>
+        <div class="title">Leaderboard</div>
+        <div class="desc">Hall of fame</div>
+      </button>
+      <button class="menu-tile" id="myWordsBtn">
+        <span class="emoji">📝</span>
+        <div class="title">My Words</div>
+        <div class="desc">Paste your school list</div>
+      </button>
+      <button class="menu-tile" id="profileBtn">
+        <span class="emoji">🎖️</span>
+        <div class="title">My Profile</div>
+        <div class="desc">Stats &amp; badges</div>
+      </button>
+    </div>
+  </section>
+
+  <!-- ============ ROUND SETUP ============ -->
+  <section class="screen hidden" id="screen-setup">
+    <div class="back-row"><button class="back-btn" data-back="screen-home">← Back</button></div>
+    <div class="card">
+      <h2 id="setupTitle">Choose a tier</h2>
+      <p class="sub">Grouped from easiest to hardest, based on Cambridge English levels.</p>
+      <div id="tierGroups"></div>
+    </div>
+    <div class="card">
+      <h2>Choose a mode</h2>
+      <div class="mode-grid" id="modeGrid"></div>
+    </div>
+    <div class="card">
+      <h2>Round length &amp; pace</h2>
+      <div class="field-label">Words</div>
+      <div class="segmented" id="lengthSeg">
+        <button data-len="10" class="active">10 words</button>
+        <button data-len="20">20 words</button>
+      </div>
+      <div class="field-label">Pace</div>
+      <div class="segmented" id="paceSeg">
+        <button data-pace="chill">Chill</button>
+        <button data-pace="normal" class="active">Normal</button>
+        <button data-pace="speedrun">Speedrun</button>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-block" id="startRoundBtn">Start round 🚀</button>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section class="screen hidden" id="screen-game">
+    <div class="game-hud">
+      <div class="hud-item">⭐ <span id="hudScore">0</span></div>
+      <div class="hud-progress"><div class="hud-progress-fill" id="hudProgressFill" style="width:0"></div></div>
+      <div class="hud-item"><span id="hudWordNum">1</span>/<span id="hudWordTotal">10</span></div>
+    </div>
+    <div class="combo-label" id="comboLabel"></div>
+    <div class="combo-meter"><div class="combo-fill" id="comboFill" style="width:0"></div></div>
+
+    <div class="card game-card" id="gameCard">
+      <div class="meaning" id="gameMeaning"></div>
+      <div id="gameStage"></div>
+      <div class="timer-bar hidden" id="timerBar"><div class="timer-fill" id="timerFill" style="width:100%"></div></div>
+    </div>
+
+    <div class="game-tools" id="gameTools"></div>
+
+    <div class="card feedback-panel hidden" id="feedbackPanel">
+      <div class="feedback-diff" id="feedbackDiff"></div>
+      <div class="feedback-msg" id="feedbackMsg"></div>
+      <div class="sub" id="feedbackMeaning" style="margin-bottom:10px;"></div>
+      <button class="btn btn-primary btn-block" id="nextWordBtn">Next word →</button>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section class="screen hidden" id="screen-results">
+    <div class="results-hero">
+      <div class="results-stars" id="resultsStars"></div>
+      <div class="results-score" id="resultsScore">0</div>
+      <div class="tagline">points</div>
+    </div>
+    <div class="promo-banner hidden" id="promoBanner"></div>
+    <div class="card">
+      <div class="stat-grid">
+        <div class="stat-box"><div class="num" id="resCorrect">0</div><div class="lbl">Correct</div></div>
+        <div class="stat-box"><div class="num" id="resAccuracy">0%</div><div class="lbl">Accuracy</div></div>
+        <div class="stat-box"><div class="num" id="resCombo">x1</div><div class="lbl">Best combo</div></div>
+      </div>
+      <div class="xp-row">
+        <div style="flex:1;">
+          <div class="rank-label" id="resRankLabel"></div>
+          <div class="xp-track"><div class="xp-fill" id="resXpFill" style="width:0"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card hidden" id="badgeUnlockCard">
+      <h2>New badges! 🎉</h2>
+      <div class="badge-unlock-row" id="badgeUnlockRow"></div>
+    </div>
+    <div class="card">
+      <h2>Word review</h2>
+      <div class="word-review-list" id="wordReviewList"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="playAgainBtn">Play again</button>
+      <button class="btn btn-outline" id="resultsHomeBtn">Home</button>
+    </div>
+  </section>
+
+  <!-- ============ LEADERBOARD ============ -->
+  <section class="screen hidden" id="screen-leaderboard">
+    <div class="back-row"><button class="back-btn" data-back="screen-home">← Back</button></div>
+    <div class="card">
+      <h2>Hall of Fame</h2>
+      <div class="segmented" id="lbSeg">
+        <button data-lb="score" class="active">Best score</button>
+        <button data-lb="xp">Total XP</button>
+        <button data-lb="streak">Streak</button>
+        <button data-lb="accuracy">Accuracy</button>
+      </div>
+      <div id="lbList" style="margin-top:10px;"></div>
+    </div>
+    <div class="card" id="h2hCard"></div>
+  </section>
+
+  <!-- ============ PROFILE / STATS ============ -->
+  <section class="screen hidden" id="screen-profile">
+    <div class="back-row"><button class="back-btn" data-back="screen-home">← Back</button></div>
+    <div class="card" style="text-align:center;">
+      <div style="font-size:40px;" id="profAvatar"></div>
+      <h2 id="profName" style="margin-top:6px;"></h2>
+      <div class="sub" id="profRank"></div>
+      <div class="xp-track" style="margin-top:10px;"><div class="xp-fill" id="profXpFill" style="width:0"></div></div>
+    </div>
+    <div class="card">
+      <div class="stat-grid">
+        <div class="stat-box"><div class="num" id="profWords">0</div><div class="lbl">Words correct</div></div>
+        <div class="stat-box"><div class="num" id="profRounds">0</div><div class="lbl">Rounds played</div></div>
+        <div class="stat-box"><div class="num" id="profStreak">0</div><div class="lbl">Day streak</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Badges</h2>
+      <div class="badge-gallery" id="badgeGallery"></div>
+    </div>
+    <div class="card">
+      <h2>Settings</h2>
+      <div class="field-label">Change tier manually</div>
+      <select class="text-input" id="profTierSelect"></select>
+      <button class="link-btn" id="editProfileBtn" style="margin-top:10px;">Edit name / avatar</button>
+      <button class="link-btn" id="switchPlayerBtn">Switch player</button>
+      <button class="link-btn" id="removePlayerBtn" style="color:var(--coral-dark);">Remove this player</button>
+    </div>
+  </section>
+
+  <!-- ============ VERSUS SETUP ============ -->
+  <section class="screen hidden" id="screen-versus-setup">
+    <div class="back-row"><button class="back-btn" data-back="screen-home">← Back</button></div>
+    <div class="card">
+      <h2>Who's playing?</h2>
+      <p class="sub">Pick 2 to 4 players. Everyone gets exactly the same words.</p>
+      <div id="versusPlayerPicks"></div>
+    </div>
+    <div class="card">
+      <h2>Words from</h2>
+      <div class="segmented" id="versusTierSeg">
+        <button data-vt="own" class="active">Each player's own tier (fair handicap)</button>
+        <button data-vt="fixed">One fixed tier</button>
+      </div>
+      <div id="versusFixedTierWrap" class="hidden" style="margin-top:10px;">
+        <select class="text-input" id="versusFixedTierSelect"></select>
+      </div>
+      <div class="field-label">Mode</div>
+      <div class="mode-grid" id="versusModeGrid"></div>
+    </div>
+    <button class="btn btn-primary btn-block" id="versusStartBtn">Start match</button>
+  </section>
+
+  <!-- ============ VERSUS PASS DEVICE ============ -->
+  <section class="screen hidden" id="screen-versus-pass">
+    <div class="card versus-pass-card">
+      <div class="avatar-big" id="passAvatar"></div>
+      <h2 id="passTitle">Pass the device to…</h2>
+      <p class="sub" id="passSub" style="margin:8px 0 20px;"></p>
+      <button class="btn btn-primary" id="passReadyBtn">I'm ready!</button>
+    </div>
+  </section>
+
+  <!-- ============ VERSUS PODIUM ============ -->
+  <section class="screen hidden" id="screen-versus-podium">
+    <div class="hero">
+      <div class="headline">🏆 Match results!</div>
+    </div>
+    <div class="card">
+      <div class="podium" id="podium"></div>
+      <div id="podiumTable"></div>
+    </div>
+    <button class="btn btn-primary btn-block" id="versusHomeBtn">Back to home</button>
+  </section>
+
+  <!-- ============ MY WORDS ============ -->
+  <section class="screen hidden" id="screen-mywords">
+    <div class="back-row"><button class="back-btn" data-back="screen-home">← Back</button></div>
+    <div class="card">
+      <h2>My Words</h2>
+      <p class="sub">Paste this week's spelling list, one word per line. Add a sentence after a "|" if you like — otherwise we'll just ask you to spell the word.</p>
+      <textarea class="text-input" id="myWordsArea" placeholder="necessary
+beautiful | She painted a beautiful picture.
+rhythm"></textarea>
+      <button class="btn btn-primary btn-block" id="myWordsSaveBtn" style="margin-top:12px;">Save list</button>
+    </div>
+    <div class="card" id="myWordsPreviewCard"></div>
+  </section>
+
+</div>
+
+<script src="js/words/index.js"></script>
+<script src="js/words/tier-starters.js"></script>
+<script src="js/words/tier-movers.js"></script>
+<script src="js/words/tier-flyers.js"></script>
+<script src="js/words/tier-key.js"></script>
+<script src="js/words/tier-preliminary.js"></script>
+<script src="js/words/tier-first.js"></script>
+<script src="js/words/tier-advanced.js"></script>
+<script src="js/words/tier-proficiency.js"></script>
+<script src="js/variants.js"></script>
+<script src="js/badges.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/speech.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
