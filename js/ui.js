@@ -547,17 +547,22 @@
       finishAnswer(built);
     };
     tools.appendChild(toolBtn("💡 Hint (-5)", "", () => {
-      const hint = Game.useHint();
-      if (!hint) { toast("No more hints for this word!"); return; }
-      Sounds.reveal();
       const allInputs = row.querySelectorAll("input");
       let ptr = 0;
+      let targetIndex = -1;
+      let targetInput = null;
       for (let i = 0; i < ctx.blanks.length; i++) {
         if (ctx.blanks[i]) {
-          if (i === hint.index) { allInputs[ptr].value = hint.letter; allInputs[ptr].disabled = true; break; }
+          if (!allInputs[ptr].value) { targetIndex = i; targetInput = allInputs[ptr]; break; }
           ptr++;
         }
       }
+      if (targetIndex === -1) { toast("No more hints for this word!"); return; }
+      const hint = Game.useHint(true, targetIndex);
+      if (!hint) { toast("No more hints for this word!"); return; }
+      Sounds.reveal();
+      targetInput.value = hint.letter;
+      targetInput.disabled = true;
     }));
     tools.appendChild(toolBtn("✅ Check", "", () => submitCurrent()));
   }

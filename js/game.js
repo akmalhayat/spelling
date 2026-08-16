@@ -253,9 +253,19 @@
   }
 
   // Reveals the next un-revealed letter (left to right). Returns {index,letter} or null.
-  function useHint() {
+  // atIndex reveals a specific blank position instead of walking sequentially — used by
+  // the "blanks" mode so a hint always targets whichever box the player still has empty,
+  // even if they've already typed into earlier blanks themselves.
+  function useHint(blanksOnly, atIndex) {
     if (!state || state.answered) return null;
     const rec = state.words[state.index];
+    if (blanksOnly) {
+      const blanks = state.blankPatterns[state.index];
+      if (typeof atIndex !== "number" || !blanks[atIndex]) return null;
+      state.currentHintsUsed += 1;
+      state.hintsUsed += 1;
+      return { index: atIndex, letter: rec.w[atIndex] };
+    }
     if (state.revealedCount >= rec.w.length - 1) return null;
     const idx = state.revealedCount;
     state.revealedCount += 1;
