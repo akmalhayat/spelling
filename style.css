@@ -52,7 +52,7 @@ button { font-family: inherit; }
 #app {
   max-width: 640px;
   margin: 0 auto;
-  padding: 18px 16px 48px;
+  padding: 18px 16px 56px;
   min-height: 100vh;
 }
 
@@ -335,4 +335,20 @@ textarea.text-input { min-height: 160px; resize: vertical; font-family: "SFMono-
   .mode-grid, .menu-grid { grid-template-columns: 1fr 1fr; }
   .flash-word { font-size: 32px; }
   .results-score { font-size: 36px; }
+}
+
+.app-footer {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 40;
+  text-align: center;
+  padding: 8px 10px;
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: rgba(255, 255, 255, 0.55);
+  background: rgba(23, 16, 52, 0.75);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
